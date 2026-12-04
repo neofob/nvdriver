@@ -96,3 +96,11 @@ NV_RS_DMA_FENCE_H := $(srctree)/include/linux/dma-fence.h
 ifeq ($(shell grep -q 'dma_fence_init64' $(NV_RS_DMA_FENCE_H) 2>/dev/null && echo y),y)
 ccflags-y += -DNV_RS_HAVE_DMA_FENCE_INIT64
 endif
+
+# The DRM helper callbacks (struct drm_plane_helper_funcs / struct drm_crtc_helper_funcs
+# atomic hooks) receive a `struct drm_atomic_state *` before 6.19 and a
+# `struct drm_atomic_commit *` after; the callback parameter type follows.
+NV_RS_DRM_ATOMIC_H := $(srctree)/include/drm/drm_atomic.h
+ifeq ($(shell grep -qs 'struct drm_atomic_commit' $(NV_RS_DRM_ATOMIC_H) && echo y),y)
+ccflags-y += -DNV_RS_DRM_ATOMIC_CB_IS_COMMIT
+endif
